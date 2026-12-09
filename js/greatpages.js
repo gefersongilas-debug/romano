@@ -192,39 +192,7 @@ if(!window.getCrawler()){
 
 
     /* ── 7. Submissão ─────────────────────────────────────────── */
-    document.getElementById("wa-form").addEventListener("submit", function (e) {
-      e.preventDefault();
-      if (!validate()) return;
-
-      var btn  = document.getElementById("wa-submit");
-      var nome = document.getElementById("wa-nome").value.trim();
-      var tel  = telInput.value.trim();
-      var utms = getStoredUtms();
-
-      var payload = Object.assign({
-        nome    : nome,
-        telefone: tel,
-        origem  : window.location.href,
-        data    : new Date().toISOString()
-      }, utms);
-
-      btn.disabled = true;
-      btn.classList.add("loading");
-
-      /* Dispara GTM antes de aguardar o webhook */
-      fireGtmEvent(nome, tel, utms);
-
-      fireWebhook(payload).finally(function () {
-        btn.disabled = false;
-        btn.classList.remove("loading");
-        closeModal();
-
-        /* Redireciona pelo link rastreável do Tintim: ele registra o clique
-           (origem, utms, fbclid/gclid) e encaminha automaticamente para o
-           WhatsApp com o número e a mensagem configurados no painel do Tintim. */
-        window.open(CONFIG.tintimLink, "_blank", "noopener,noreferrer");
-      });
-    });
+    /* Submissão centralizada em romano-form.js. */
 
   })();
   

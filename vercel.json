@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/romano-lead",
+      "destination": "https://n8n.srv922141.hstgr.cloud/webhook/romano"
+    },
+    {
       "source": "/conversion",
       "destination": "https://romano.comercialmkt.com.br/conversion"
     },
