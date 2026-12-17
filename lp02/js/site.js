@@ -1,15 +1,31 @@
-/* TFBuilder V2 — Fastnet motion adapted to native APIs; demo never sends data. */
+/* TFBuilder V2 — Fastnet motion adapted to native APIs; form validation and webhook integration. */
 (()=>{'use strict';const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],reduce=matchMedia('(prefers-reduced-motion: reduce)');const menu=$('#menu'),toggle=$('.menu-toggle'),header=$('.header'),bar=$('.scroll-progress');
 function menuState(open){if(!menu||!toggle)return;menu.classList.toggle('is-open',open);toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Fechar menu':'Abrir menu')}
 if(toggle&&menu){toggle.addEventListener('click',()=>menuState(toggle.getAttribute('aria-expanded')!=='true'));menu.addEventListener('click',e=>{if(e.target.closest('a'))menuState(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){menuState(false);toggle.focus()}});document.addEventListener('pointerdown',e=>{if(toggle.getAttribute('aria-expanded')==='true'&&!header.contains(e.target))menuState(false)});matchMedia('(min-width:901px)').addEventListener('change',()=>menuState(false))}
 const navLinks=$$('#menu a[href^="#"]'),targets=navLinks.map(a=>[a,$(a.getAttribute('href'))]).filter(x=>x[1]);let frame=0;function progress(){frame=0;const total=Math.max(1,document.documentElement.scrollHeight-innerHeight);if(bar)bar.style.transform=`scaleX(${Math.min(1,Math.max(0,scrollY/total))})`;if(header)header.classList.toggle('scrolled',scrollY>25);let active=null;for(const [a,t] of targets){if(t.getBoundingClientRect().top<=(header?.offsetHeight||0)+110)active=a}for(const a of navLinks){if(a===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}}function queue(){if(!frame)frame=requestAnimationFrame(progress)}addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});progress();
-for(const form of $$('form[data-demo]')){
+for(const form of $$('form[data-webhook]')){
 const phone=$('input[type=tel]',form), fields=$$('input',form),submit=$('button[type=submit]',form);
 const validate=el=>{if(el===phone){const d=el.value.replace(/\D/g,'');el.setCustomValidity(/^([1-9]\d)(?:[2-5]\d{7}|9\d{8})$/.test(d)?'':'Informe um telefone com DDD válido (10 ou 11 dígitos).')}else el.setCustomValidity(el.value.trim().length>=2?'':'Preencha este campo.');};
 fields.forEach(el=>{el.addEventListener('input',()=>{el.setCustomValidity('');el.removeAttribute('aria-invalid')});el.addEventListener('invalid',()=>el.setAttribute('aria-invalid','true'))});
 if(phone)phone.addEventListener('input',()=>{const d=phone.value.replace(/\D/g,'').slice(0,11);phone.value=d.length<=2?d:d.length<=6?`(${d.slice(0,2)}) ${d.slice(2)}`:`(${d.slice(0,2)}) ${d.slice(2,-4)}-${d.slice(-4)}`});
-form.addEventListener('submit',e=>{e.preventDefault();fields.forEach(validate);if(!form.reportValidity())return;if(form.dataset.submitting==='true')return;form.dataset.submitting='true';if(submit)submit.disabled=true; if(document.documentElement.dataset.standalone==='true'){location.hash='obrigado'}else{const target=location.protocol==='file:'?'./obrigado/index.html':form.getAttribute('action');location.assign(new URL(target,document.baseURI).href)}});
-const reset=()=>{delete form.dataset.submitting;if(submit)submit.disabled=false};addEventListener('pageshow',reset);addEventListener('hashchange',()=>{if(location.hash!=='#obrigado')reset()});
+const status=$('[role="status"]',form),label=submit?.firstChild,originalLabel=label?.nodeValue||'Enviar';
+const show=(message)=>{if(status){status.textContent=message;status.hidden=!message}};
+const reset=()=>{delete form.dataset.submitting;form.removeAttribute('aria-busy');if(submit)submit.disabled=false;if(label)label.nodeValue=originalLabel};
+reset();
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(form.dataset.submitting==='true')return;
+ fields.forEach(validate);if(!form.reportValidity())return;
+ const payload=new URLSearchParams();for(const field of fields){if(field.name)payload.set(field.name,field.value.trim())}
+ form.dataset.submitting='true';form.setAttribute('aria-busy','true');if(submit)submit.disabled=true;if(label)label.nodeValue='Enviando...';show('');
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),20000);
+ try{
+  const response=await fetch(form.dataset.webhook,{method:'POST',body:payload,mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  location.assign(new URL(form.getAttribute('action'),document.baseURI).href);
+ }catch(error){show('Não foi possível confirmar o envio. Fale conosco pelo WhatsApp antes de tentar novamente.');reset()}
+ finally{clearTimeout(timer)}
+});
+addEventListener('pageshow',e=>{if(e.persisted)reset()});
 }
 for(const details of $$('.faq details')){const summary=$('summary',details);let animation=null,pendingOpen=null;summary.addEventListener('click',e=>{if(reduce.matches||!details.animate)return;e.preventDefault();if(animation){animation.cancel();animation=null;details.open=pendingOpen;details.style.height='';details.style.overflow=''}const opening=!details.open;pendingOpen=opening;const start=details.getBoundingClientRect().height;details.open=true;const expanded=details.getBoundingClientRect().height;const collapsed=summary.getBoundingClientRect().height+2;details.style.overflow='hidden';const end=opening?expanded:collapsed;animation=details.animate([{height:`${start}px`},{height:`${end}px`}],{duration:opening?340:280,easing:'cubic-bezier(.22,.78,.2,1)'});animation.onfinish=()=>{details.open=opening;details.style.height='';details.style.overflow='';animation=null;queue()}});details.addEventListener('toggle',queue)}
 if('IntersectionObserver'in window){let hasScrolled=false;addEventListener('scroll',()=>{hasScrolled=true},{passive:true,once:true});const reveal=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const el=entry.target;if(el.classList.contains('timeline'))el.classList.add('is-visible');else if(!reduce.matches&&el.animate&&hasScrolled&&entry.boundingClientRect.top>0){el.animate([{transform:'translateY(10px)'},{transform:'translateY(0)'}],{duration:440,easing:'cubic-bezier(.22,.78,.2,1)',fill:'none'})}reveal.unobserve(el)}},{threshold:.12});for(const group of $$('.cards,.timeline')){$$('.tile',group).forEach((el,i)=>{el.dataset.stagger=String(Math.min(i,3)*65);reveal.observe(el)});if(group.classList.contains('timeline'))reveal.observe(group)}for(const el of $$('.section h2,.benefit-photo,.specialist,.structure,.contact .form'))reveal.observe(el)}else for(const el of $$('.timeline'))el.classList.add('is-visible');
