@@ -113,3 +113,15 @@ html{background:#062f36}.hero-copy{opacity:1;visibility:visible}.hero-photo{back
  .romano-footer .footer-bottom{align-items:flex-start;flex-direction:column;gap:10px}
 }
 @media(prefers-reduced-motion:reduce){#tratamento .timeline::after{transform:scaleX(1);transition:none}}
+
+/* V5.3 — campos e seleção de cidade, escopo exclusivo do formulário LP02. */
+#agendamento select{width:100%;min-width:0;min-height:56px;border:1px solid #c9d9d2;border-radius:10px;padding:12px 38px 12px 12px;font:400 16px/1.4 OpenSans,Arial,sans-serif;background:#f6faf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2316745e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--ink);appearance:none;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+#agendamento select:invalid,#agendamento input::placeholder{color:#586d69;opacity:1}
+#agendamento select option{color:var(--ink);background:#fff}
+#agendamento select:focus{border-color:#167f67;outline:none;box-shadow:0 0 0 3px #178b6f25}
+#agendamento select:focus-visible{outline:2px solid #156e58;outline-offset:2px}
+#agendamento :is(input,select)[aria-invalid=true]{border-color:#a32626}
+#agendamento .field-help{font-size:12px;font-weight:400;color:#506963;line-height:1.4}
+#agendamento [hidden]{display:none!important}
+#agendamento button:disabled{opacity:.7;cursor:wait}
+@media(max-width:700px){#agendamento select{min-height:53px}}

@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/lp02/lead",
+      "destination": "https://hook.us1.make.celonis.com/h2nft1bfpcdce7hxexcnfskn7wfmcoc7"
+    },
+    {
       "source": "/romano-lead",
       "destination": "https://n8n.srv922141.hstgr.cloud/webhook/romano"
     },
