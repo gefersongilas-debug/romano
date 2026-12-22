@@ -5,10 +5,10 @@ const url=new URL(input);if(url.protocol!=='https:'||url.search||url.hash||url.u
 url.pathname=url.pathname.replace(/\/index\.html$/,'/').replace(/\/?$/,'/');
 if(url.pathname!=='/lp02/')throw new Error('Informe o domínio definitivo com /lp02/.');
 const base=url.href,esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const image=new URL('assets/romano-hero-v420-desktop.jpg',base).href;
+const image=new URL('assets/romano-antes-depois-desktop.jpg',base).href;
 let html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
 html=html.replace(/<!-- SEO-DOMINIO:INICIO -->[\s\S]*?<!-- SEO-DOMINIO:FIM -->/g,'');
-const tags='<!-- SEO-DOMINIO:INICIO --><link rel="canonical" href="'+esc(base)+'"><meta property="og:url" content="'+esc(base)+'"><meta property="og:image" content="'+esc(image)+'"><meta property="og:image:width" content="1920"><meta property="og:image:height" content="800"><meta property="og:image:alt" content="Retrato do especialista Romano Odontologia"><meta name="twitter:image" content="'+esc(image)+'"><!-- SEO-DOMINIO:FIM -->';
+const tags='<!-- SEO-DOMINIO:INICIO --><link rel="canonical" href="'+esc(base)+'"><meta property="og:url" content="'+esc(base)+'"><meta property="og:image" content="'+esc(image)+'"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:image:alt" content="Antes e depois de tratamento com prótese protocolo na Romano Odontologia"><meta name="twitter:image" content="'+esc(image)+'"><!-- SEO-DOMINIO:FIM -->';
 html=html.replace('</head>',tags+'</head>');
 html=html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/,(_,a,b,c)=>{const d=JSON.parse(b);d['@graph'][0].url=base;d['@graph'][1].url=base;d['@graph'][1].image=image;d['@graph'][1].logo=new URL('assets/logo.webp',base).href;return a+JSON.stringify(d).replace(/</g,'\\u003c')+c});
 writeFileSync(new URL('./index.html',import.meta.url),html);
